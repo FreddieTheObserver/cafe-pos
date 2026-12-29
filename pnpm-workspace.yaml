@@ -8,11 +8,19 @@ catalog:
   socket.io: ^4.8.4
 
 # Security overrides for transitive dependencies whose parents have not yet
-# picked up a patched release. Each stays inside the major line its consumers
-# ask for, so none of them changes an API underneath a package. Remove an entry
-# once `pnpm audit` is clean without it. Triage: docs/security/dependency-audit.md.
+# picked up a patched release. Remove an entry once `pnpm audit` is clean
+# without it. Triage: docs/security/dependency-audit.md.
 overrides:
+  # Stays inside the major line its consumer asks for.
   multer@2: ^2.5.0
+  # These cross a major version, because glob 10 and 13 and minimatch 10 have no
+  # clean release and jest 30.5.2, the latest, still asks for them. Each names
+  # its parent, so a new consumer of glob or minimatch is not changed silently.
+  '@jest/reporters>glob': ^14.0.9
+  jest-config>glob: ^14.0.9
+  jest-runtime>glob: ^14.0.9
+  test-exclude>glob: ^14.0.9
+  test-exclude>minimatch: ^11.0.25
   # Not a security entry. @nestjs/platform-socket.io pins socket.io exactly, and
   # RedisIoAdapter subclasses its IoAdapter, so a second copy makes the two
   # Server types incompatible. One copy, at the version the catalog declares.
@@ -25,8 +33,3 @@ auditConfig:
     # development server, which that loader never starts. Accepted; see
     # docs/security/dependency-audit.md.
     - GHSA-67mh-4wv8-2f99
-    # deepmerge <=4.3.1, no patched release. Reached only through jest-config
-    # and the Nest CLI's fork-ts-checker plugin, both merging this repo's own
-    # config files, never request data. Accepted; see
-    # docs/security/dependency-audit.md.
-    - GHSA-gcqx-w48m-w2h4
