@@ -5,7 +5,7 @@
 
 # The one place Node is pinned. Dependabot bumps the tag and digest together.
 # Debian, not Alpine: sharp and @node-rs/argon2 ship glibc prebuilds.
-FROM node:22.23.4-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS node-image
+FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS node-image
 
 FROM node-image AS base
 # HUSKY=0: no .git in the build context for the prepare hook to find.
