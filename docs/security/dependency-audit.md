@@ -70,6 +70,48 @@ It keeps one copy of `socket.io` in the tree, because `RedisIoAdapter` subclasse
 |---|---|---|---|
 | `deepmerge` <=4.3.1 ([GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)) | `jest-config` and the Nest CLI's `fork-ts-checker-webpack-plugin` (dev) | low | No patched release exists. Both consumers merge this repository's own configuration, never request data, and `nest build` here runs `tsc`, not webpack. |
 
+## 2026-12-29
+
+The weekly audit had failed since 2026-11-02.
+`pnpm audit` reported 23 vulnerabilities, one of them the esbuild advisory accepted above: 4 critical, 5 high and 14 moderate.
+
+### Fixed
+
+| Package | Reached through | Severity | Resolved |
+|---|---|---|---|
+| `engine.io` | `socket.io` | high | 6.6.11 → 6.6.13 |
+| `ws` | `engine.io` and `socket.io-adapter` | high | 8.21.3 → 8.23.4 |
+| `semver` | `jsonwebtoken` and `sharp`; jest and eslint (dev) | moderate | 7.8.5 → 7.8.6, 6.3.1 → 6.3.2 |
+| `vite` | direct: the web apps (dev) | critical | 7.3.7 → 7.3.8 |
+| `tinypool` | `vitest` (dev) | critical | removed: `vitest` 4 does not use it |
+| `vitest`, `@vitest/mocker` | direct: kiosk and api-client tests (dev) | moderate | 3.2.7 → 4.1.12 |
+| `cross-spawn` | eslint and jest (dev) | critical, high | 7.0.6 → 7.1.2 |
+| `terser` | `vite` and webpack (dev) | moderate | 5.51.2 → 5.51.4 |
+| `glob` | jest, Nest CLI and `ts-json-schema-generator` (dev) | moderate | 10.5.0 and 13.0.6 → 14.0.9 |
+| `minimatch` | `glob`, `test-exclude` and `typescript-eslint` (dev) | moderate | 9.0.9 and 10.2.6 → 11.0.10 and 11.0.27 |
+
+`engine.io`, `ws` and `semver` 7 run in the production server.
+The others are build and test tools.
+
+Two tools moved to a new major version, because no release in the old one is patched:
+
+- `vitest` 3 asks for `tinypool` 1, and the fix is in `tinypool` 2.1.2.
+- `@nestjs/cli` 11 pins `glob` 13.0.6 exactly.
+  12.1.0 is the lowest clean version, because every 12.0 release pins a `minimatch` with an advisory of its own.
+  Only the command-line tool moved: the framework stays on Nest 11, and the compiled API is the same as before.
+  `@nestjs/schematics` stays on 11 as well, to match the framework it generates code for.
+
+jest has no newer release to move to.
+30.5.2 is the latest, and it asks for `glob` 10 and 13 and `minimatch` 10, none of which has a clean release.
+Its packages are overridden to `glob` 14 and `minimatch` 11, so unlike the earlier overrides these cross a major version.
+Each one names the package it applies to, so a new consumer of `glob` or `minimatch` is not changed silently.
+
+### Accepted
+
+Nothing new.
+The esbuild advisory is still accepted, for the reason given under 2026-09-22.
+The deepmerge advisory was withdrawn on 2026-11-16, so its entry was removed from `auditConfig.ignoreGhsas`.
+
 ## Keeping it triaged
 
 - `.github/dependabot.yml` raises grouped weekly updates for npm, GitHub Actions and the compose images.
