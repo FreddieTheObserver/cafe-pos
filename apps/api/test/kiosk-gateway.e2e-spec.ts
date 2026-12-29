@@ -141,6 +141,7 @@ describe('Kiosk gateway (e2e)', () => {
       name: `Kiosk pastries ${Date.now()}`,
       sortOrder: 0,
     });
+    harness.trackCategory(categoryId);
     croissantId = await post('/api/v1/items', {
       categoryId,
       name: `Kiosk croissant ${Date.now()}`,

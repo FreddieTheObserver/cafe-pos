@@ -69,6 +69,7 @@ describe('Public board (e2e)', () => {
       name: `Board pastries ${Date.now()}`,
       sortOrder: 0,
     });
+    harness.trackCategory(categoryId);
     croissantId = await post('/api/v1/items', {
       categoryId,
       name: `Board croissant ${Date.now()}`,

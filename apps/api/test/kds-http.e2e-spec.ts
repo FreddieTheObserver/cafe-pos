@@ -93,6 +93,7 @@ describe('KDS snapshot endpoint (e2e)', () => {
       name: `KDS pastries ${uuidv7()}`,
       sortOrder: 0,
     });
+    harness.trackCategory(categoryId);
     croissantId = await post('/api/v1/items', {
       categoryId,
       name: `Butter croissant ${uuidv7()}`,
