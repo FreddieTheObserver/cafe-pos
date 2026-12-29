@@ -42,6 +42,7 @@ export class IdentityHarness {
     private readonly wsAdapter: RedisIoAdapter,
     private readonly userIds: string[] = [],
     private readonly deviceIds: string[] = [],
+    private readonly categoryIds: string[] = [],
   ) {}
 
   /**
@@ -241,6 +242,11 @@ export class IdentityHarness {
     this.userIds.push(id);
   }
 
+  /** Registers a category made through the API. Its items go with it. */
+  trackCategory(id: string): void {
+    this.categoryIds.push(id);
+  }
+
   /**
    * Drops every rate-limit counter.
    *
@@ -267,6 +273,14 @@ export class IdentityHarness {
   async close(): Promise<void> {
     try {
       await this.purgeOrders();
+      if (this.categoryIds.length > 0) {
+        await this.db
+          .delete(schema.menuItems)
+          .where(inArray(schema.menuItems.categoryId, this.categoryIds));
+        await this.db
+          .delete(schema.categories)
+          .where(inArray(schema.categories.id, this.categoryIds));
+      }
       if (this.userIds.length > 0) {
         await this.db
           .delete(schema.refreshTokens)

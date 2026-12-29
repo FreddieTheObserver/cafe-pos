@@ -209,6 +209,7 @@ describe('KDS gateway (e2e)', () => {
         name: `WS pastries ${Date.now()}`,
         sortOrder: 0,
       });
+      harness.trackCategory(categoryId);
       croissantId = await asManager('/api/v1/items', {
         categoryId,
         name: `WS croissant ${Date.now()}`,

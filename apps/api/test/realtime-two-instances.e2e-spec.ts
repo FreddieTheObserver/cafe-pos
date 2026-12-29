@@ -119,6 +119,7 @@ describe('Realtime across two instances (e2e)', () => {
       name: `Cluster pastries ${Date.now()}`,
       sortOrder: 0,
     });
+    writer.trackCategory(categoryId);
     croissantId = await post('/api/v1/items', {
       categoryId,
       name: `Cluster croissant ${Date.now()}`,
